@@ -4,7 +4,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from .errors import OcppTimeoutError
+from .errors import OcppTimeoutError, HttpError
 from .http import HttpClient
 
 
@@ -22,6 +22,9 @@ class OcppClient:
         Expected response contains a correlation token, e.g. {"apiCorrelationToken": "..."}.        
         """
         resp = self.http.request("POST", submit_path, json=payload)
+        if resp.status_code not in [202]:
+            raise HttpError(resp.status_code, f"API Unexpected status code calling POST {submit_path}", payload)
+        
         #token = resp.get("replyToken") or resp.get("reply_token") or resp.get("token")
         token = resp.get("apiCorrelationToken")
         if not token:
