@@ -21,12 +21,13 @@ class OcppClient:
         Submit OCPP request via API.
         Expected response contains a correlation token, e.g. {"apiCorrelationToken": "..."}.        
         """
+
         resp = self.http.request("POST", submit_path, json=payload)
-        if resp.status_code not in [202]:
+
+        if resp.status_code not in [200]:
             raise HttpError(resp.status_code, f"API Unexpected status code calling POST {submit_path}", payload)
         
-        #token = resp.get("replyToken") or resp.get("reply_token") or resp.get("token")
-        token = resp.get("apiCorrelationToken")
+        token = resp.json().get("apiCorrelationToken")
         if not token:
             raise ValueError(f"Could not find reply token in response: {resp}")
         return token
@@ -64,20 +65,19 @@ class OcppClient:
         deadline = time.time() + timeout
         
         while time.time() < deadline:
-            path = reply_path_template.format(token=reply_token)
+            path = reply_path_template.format(apiCorrelationToken=reply_token)
             
             resp = self.http.request("GET", path)
-            
+            json = resp.json()
             # Common patterns:
             # {"results": [{"chargingStationId": "...","commandResult": { "status": "ACCEPTED", ... }
             status = ( 
-                resp.get("results", [{}])[0]
+                json.get("results", [{}])[0]
                     .get("commandResult", {})
                     .get("status", "")
             )
-            print(status)
             if status == "ACCEPTED":                
-                return resp.get("results", [{}])[0].get("commandResult", {}).get("reportData","")
+                return json.get("results", [{}])[0].get("commandResult", {})
             else:
                 print("Reply not ready, wainting......")
                 time.sleep(poll_interval)
