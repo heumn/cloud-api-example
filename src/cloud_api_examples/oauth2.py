@@ -21,7 +21,7 @@ class OAuthToken:
 
 class OAuth2Client:
     """
-    Minimal OAuth2 token client.    
+    Minimal OAuth2 token client.
     """
 
     def __init__(

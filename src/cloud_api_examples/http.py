@@ -11,7 +11,7 @@ from .oauth2 import OAuth2Client
 @dataclass
 class HttpClient:
     base_url: str
-    token: OAuth2Client    
+    token: OAuth2Client
     timeout_s: float = 30.0
 
     def request(self, method: str, path: str, *, params=None, json=None, headers=None) -> Any:
@@ -29,7 +29,8 @@ class HttpClient:
         )
 
         if resp.status_code >= 400:
-            raise HttpError(resp.status_code, f"API error calling {method} {path}")
+            raise HttpError(resp.status_code,
+                            f"API error calling {method} {path}")
 
         # If API sometimes returns empty body:
         if not resp.content:

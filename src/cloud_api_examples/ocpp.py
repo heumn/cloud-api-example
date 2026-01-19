@@ -25,8 +25,9 @@ class OcppClient:
         resp = self.http.request("POST", submit_path, json=payload)
 
         if resp.status_code not in [200]:
-            raise HttpError(resp.status_code, f"API Unexpected status code calling POST {submit_path}", payload)
-        
+            raise HttpError(
+                resp.status_code, f"API Unexpected status code calling POST {submit_path}", payload)
+
         token = resp.json().get("apiCorrelationToken")
         if not token:
             raise ValueError(f"Could not find reply token in response: {resp}")
@@ -63,24 +64,24 @@ class OcppClient:
         timeout = timeout_s or self.default_timeout_s
 
         deadline = time.time() + timeout
-        
+
         while time.time() < deadline:
             path = reply_path_template.format(apiCorrelationToken=reply_token)
-            
             resp = self.http.request("GET", path)
             json = resp.json()
             # Common patterns:
             # {"results": [{"chargingStationId": "...","commandResult": { "status": "ACCEPTED", ... }
-            status = ( 
+            status = (
                 json.get("results", [{}])[0]
                     .get("commandResult", {})
                     .get("status", "")
             )
-            if status == "ACCEPTED":                
+            if status == "ACCEPTED":
                 return json.get("results", [{}])[0].get("commandResult", {})
             else:
                 print("Reply not ready, wainting......")
                 time.sleep(poll_interval)
                 continue
 
-        raise OcppTimeoutError(f"Timed out after {timeout}s polling reply for token={reply_token}")
+        raise OcppTimeoutError(
+            f"Timed out after {timeout}s polling reply for token={reply_token}")
