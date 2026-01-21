@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .env
-.token_cache.json
 dist/
 build/
+
+#Vscode
+.vscode
