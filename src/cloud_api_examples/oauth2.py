@@ -39,12 +39,13 @@ class OAuth2Client:
         self.timeout_s = timeout_s
         self.token = self._login()
 
-    def _login(self) -> OAuthToken:
-        headers = {
+        self.headers = {
             "Content-Type": "application/x-amz-json-1.1",
             "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth",
         }
-        body = {
+
+    def _login(self) -> OAuthToken:
+        payload = {
             "AuthFlow": "USER_PASSWORD_AUTH",
             "ClientId": self.client_id,
             "AuthParameters": {
@@ -52,18 +53,30 @@ class OAuth2Client:
                 "PASSWORD": self.password,
             },
         }
-        response = requests.post(self.token_url, json=body, headers=headers)
+        response = requests.post(self.token_url, json=payload, headers=self.headers)
         if "AuthenticationResult" in response.json():
             return OAuthToken(
-                access_token=response.json(
-                )['AuthenticationResult']['AccessToken'],
-                refresh_token=response.json(
-                )['AuthenticationResult']['RefreshToken'],
-                token_type=response.json(
-                )['AuthenticationResult']['TokenType'],
-                expires_at=time.time() +
-                response.json()['AuthenticationResult']['ExpiresIn'],
+                access_token=response.json()['AuthenticationResult']['AccessToken'],
+                refresh_token=response.json()['AuthenticationResult']['RefreshToken'],
+                token_type=response.json()['AuthenticationResult']['TokenType'],
+                expires_at=time.time() + response.json()['AuthenticationResult']['ExpiresIn'],
             )
+        else:
+            raise AuthError(response.status_code, response.json())
+
+    def _refresh(self):
+        payload = {
+            "AuthFlow": "REFRESH_TOKEN_AUTH",
+            "ClientId": "793m9s019pdvd0bmgsbnssm2ea",
+            "AuthParameters": {
+                "REFRESH_TOKEN": f"{self.token.refresh_token}",
+            },
+        }
+        response = requests.post(self.token_url, json=payload, headers=self.headers)
+
+        if "AuthenticationResult" in response.json():
+            self.token.access_token = response.json()['AuthenticationResult']['AccessToken']
+            self.token.expires_at = response.json()['AuthenticationResult']['ExpiresIn']
         else:
             raise AuthError(response.status_code, response.json())
 
@@ -71,15 +84,13 @@ class OAuth2Client:
         if (self.token and not self.token.is_expired):
             return self.token.access_token
         else:
-            self.refresh()
+            self._refresh()
             return self.token.access_token
 
     def get_token_type(self,) -> str:
         if (self.token and not self.token.is_expired):
             return self.token.token_type
         else:
-            self.refresh()
+            self._refresh()
             return self.token.access_token
 
-    def refresh(self) -> OAuthToken:
-        print("TODO")
