@@ -41,9 +41,9 @@ class OAuth2Client:
             "Content-Type": "application/x-amz-json-1.1",
             "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth",
         }
-        self.token = self._login()
+        self.token = self.login()
 
-    def _login(self) -> OAuthToken:
+    def login(self) -> OAuthToken:
         payload = {
             "AuthFlow": "USER_PASSWORD_AUTH",
             "ClientId": self.client_id,
@@ -63,7 +63,7 @@ class OAuth2Client:
         else:
             raise AuthError(response.status_code, response.json())
 
-    def _refresh(self):
+    def refresh(self) -> OAuthToken:
         payload = {
             "AuthFlow": "REFRESH_TOKEN_AUTH",
             "ClientId": "793m9s019pdvd0bmgsbnssm2ea",
@@ -78,18 +78,18 @@ class OAuth2Client:
             self.token.expires_at = response.json()['AuthenticationResult']['ExpiresIn']
         else:
             raise AuthError(response.status_code, response.json())
+        return self.token
 
     def get_access_token(self,) -> str:
         if (self.token and not self.token.is_expired):
             return self.token.access_token
         else:
-            self._refresh()
+            self.refresh()
             return self.token.access_token
 
     def get_token_type(self,) -> str:
         if (self.token and not self.token.is_expired):
             return self.token.token_type
         else:
-            self._refresh()
+            self.refresh()
             return self.token.access_token
-
