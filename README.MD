@@ -41,6 +41,66 @@ Applicable calls
 Endpoints are defined in [src/cloud_api_examples/api_spec.py](src/cloud_api_examples/api_spec.py)
 Additionally a Swagger page is available with information about request and response payloads.
 
+### `Get Charger Info`
+
+**Response**
+```json
+{
+  "id": "<CHARGER-ID>",
+  "protocol": "OCPPJ16",
+  "availability": "OPERATIVE",
+  "status": "AVAILABLE",
+  "subStatus": null,
+  "aggregateStatus": "AVAILABLE",
+  "aggregateSubStatus": null,
+  "evses": [
+    {
+      "id": 68,
+      "ocppEvseId": 1,
+      "evseId": "1",
+      "status": "AVAILABLE",
+      "subStatus": null,
+      "statusOverride": null,
+      "connectors": [
+        {
+          "connectorId": 1,
+          "maxAmp": 32,
+          "phase": 3,
+          "voltage": 230,
+          "maxElectricPower": 22000,
+          "chargingProtocol": null,
+          "current": "AC",
+          "connectorType": "C_TYPE_2",
+          "status": "AVAILABLE",
+          "subStatus": null,
+          "availability": "OPERATIVE",
+          "physicalReference": null,
+          "errorCode": "NoError",
+          "vendorErrorCode": null,
+          "errorInfo": null,
+          "lastStatusUpdate": "2026-01-21T12:38:55Z"
+        }
+      ],
+      "availability": "OPERATIVE",
+      "evseStatus": "ACTIVE",
+      "lastStatusUpdate": "2026-01-21T12:38:55Z"
+    }
+  ],
+  "attributes": {
+    "vendorId": "Peblar",
+    "model": "<CHARGER-MODEL>",
+    "firmwareVersion": "<FW-ID>",
+    "chargingStationSerialNumber": "<SN>"
+  },
+  "firstSeen": "2026-01-20T08:47:41.685+00:00",
+  "lastSeen": "2026-01-23T09:49:01.389+00:00",
+  "errorCode": null,
+  "vendorErrorCode": null,
+  "errorInfo": null,
+  "lastStatusUpdate": "2026-01-22T13:23:49.941860Z"
+}
+```
+
 ### `Set Current Limit`
 This call is under the hood a Set Current Profile call with the following fixed settings:
 - "chargingProfilePurpose": "TxDefaultProfile" applies to all the current and future charging sessions
