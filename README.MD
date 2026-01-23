@@ -41,7 +41,7 @@ Applicable calls
 Endpoints are defined in [src/cloud_api_examples/api_spec.py](src/cloud_api_examples/api_spec.py)
 Additionally a Swagger page is available with information about request and response payloads.
 
-### Set Current Limit
+### `Set Current Limit`
 This call is under the hood a Set Current Profile call with the following fixed settings:
 - "chargingProfilePurpose": "TxDefaultProfile" applies to all the current and future charging sessions
 - Immediate effect (no schedule)
@@ -59,7 +59,7 @@ Payload example:
 }
 ```
 
-### Clear Current Limit
+### `Clear Current Limit`
 This call is under the hood a Clear Current Profile call with the following fixed settings:
 - "chargingProfilePurpose": "TxDefaultProfile" applies to all the current and future charging sessions
 - Stack level: 10
@@ -72,6 +72,42 @@ Payload example:
                                  // >0 - aplicable to the specified connetor Id
     "chargingProfileId": 0,      // ID of the profile, previously set
 }   
+```
+
+### `OcppCommandResult`
+
+**Result received**
+Status is the OCPP status, thus can be: ACCEPTED / REJECTED / UNKOWN
+```json
+{
+    "results": [
+        {
+            "chargingStationId": "<CHARGER-ID>",
+            "commandResult": {
+                "status": "ACCEPTED",
+                "chargingStationId": {
+                    "id": "<CHARGER-ID>"
+                }
+            },
+            "resultTime": "2026-01-16T08:04:26.195031Z"
+        }
+    ],
+    "commandTime": "2026-01-16T08:04:26.055926Z"
+}
+```
+
+**Result not yet received**
+```json
+{
+    "results": [
+        {
+            "chargingStationId": "<CHARGER-ID>",
+            "commandResult": null,               // Null
+            "resultTime": null                   // Null
+        }
+    ],
+    "commandTime": "2026-01-19T14:51:16.335787Z"
+}
 ```
 
 # Setup the examples
