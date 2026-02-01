@@ -66,7 +66,7 @@ class OAuth2Client:
     def refresh(self) -> OAuthToken:
         payload = {
             "AuthFlow": "REFRESH_TOKEN_AUTH",
-            "ClientId": "793m9s019pdvd0bmgsbnssm2ea",
+            "ClientId": self.client_id,
             "AuthParameters": {
                 "REFRESH_TOKEN": f"{self.token.refresh_token}",
             },
